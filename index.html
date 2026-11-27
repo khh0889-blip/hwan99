@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko" data-material="glass" data-light="cool" data-font="gothic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#14120f" id="themeColor">
+<meta name="description" content="6×6 한글 글자판에 지금 시각만 불이 들어오는 미니멀 한글시계.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="한글시계">
+<title>한글시계</title>
+<!-- PWA:HEAD -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- /PWA:HEAD -->
+<style>
+/* ───────────────────────── 기본 ───────────────────────── */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+:root{
+  --font-gothic: Pretendard, 'Pretendard Variable', 'Apple SD Gothic Neo', 'Noto Sans KR',
+                 'Noto Sans CJK KR', 'Malgun Gothic', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Noto Serif KR', 'Noto Serif CJK KR', 'Nanum Myeongjo',
+                'Apple SD Gothic Neo', ui-serif, Georgia, serif;
+  --font: var(--font-gothic);
+  --lit: #e6f2ff;
+  --glow: 186, 220, 255;
+  --ease: cubic-bezier(.22,.61,.36,1);
+}
+html[data-font="serif"]{ --font: var(--font-serif); }
+
+body{
+  margin:0;
+  min-height:100dvh;
+  font-family:var(--font);
+  color:var(--text);
+  background:var(--bg);
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+  text-rendering:optimizeLegibility;
+  transition:background .55s var(--ease), color .55s var(--ease);
+}
+
+/* ───────────────────────── 재질 : 서리 유리 ───────────────────────── */
+html[data-material="glass"]{
+  --bg: radial-gradient(118% 84% at 50% 2%, #262423 0%, #171615 40%, #080807 100%);
+  --th: #14120f;
+  --card-bg: linear-gradient(157deg, rgba(255,255,255,.062) 0%, rgba(255,255,255,.014) 30%, rgba(0,0,0,.34) 100%);
+  --card-border: rgba(255,255,255,.09);
+  --card-shadow: 0 36px 80px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.25),
+                 inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(255,255,255,.03);
+  --face-bg: linear-gradient(168deg, rgba(255,255,255,.030) 0%, rgba(255,255,255,.004) 42%, rgba(0,0,0,.24) 100%);
+  --hairline: rgba(255,255,255,.05);
+  --unlit: rgba(255,247,238,.12);
+  --text: #f4ede5;
+  --sub: rgba(244,237,229,.42);
+  --ctrl: rgba(255,255,255,.10);
+  --ctrl-on: rgba(255,255,255,.92);
+  --panel: rgba(22,20,18,.86);
+  --panel-line: rgba(255,255,255,.08);
+  --noise: .20;
+}
+/* ───────────────────────── 재질 : 백자 ───────────────────────── */
+html[data-material="porcelain"]{
+  --bg: radial-gradient(120% 88% at 50% 0%, #fcf8f2 0%, #efe7db 52%, #e0d5c4 100%);
+  --th: #efe8dd;
+  --card-bg: linear-gradient(157deg, #f4ecde 0%, #efe6d6 52%, #e5d9c4 100%);
+  --card-border: rgba(166,136,100,.22);
+  --card-shadow: 0 30px 68px -34px rgba(92,70,46,.50), 0 0 0 1px rgba(160,132,98,.10),
+                 inset 0 1px 0 rgba(255,255,255,.95), inset 0 -26px 50px -40px rgba(150,118,82,.40);
+  --face-bg: linear-gradient(170deg, #fffefa 0%, #fdf9f1 55%, #f7f0e3 100%);
+  --hairline: rgba(126,101,72,.13);
+  --unlit: rgba(88,70,50,.19);
+  --text: #4b3f33;
+  --sub: rgba(75,63,51,.52);
+  --ctrl: rgba(75,63,51,.22);
+  --ctrl-on: #4b3f33;
+  --panel: rgba(250,246,239,.94);
+  --panel-line: rgba(120,95,70,.16);
+  --noise: .10;
+  --lit: #ffb14e;
+  --glow: 255, 150, 40;
+}
+/* ───────────────────────── 재질 : 직물 ───────────────────────── */
+html[data-material="fabric"]{
+  --bg:
+    repeating-linear-gradient(0deg, rgba(255,238,214,.016) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 2px, transparent 2px 4px),
+    radial-gradient(120% 88% at 50% 2%, #43382d 0%, #2e261e 55%, #1d1812 100%);
+  --th: #2c251d;
+  --card-bg:
+    repeating-linear-gradient(0deg, rgba(255,236,208,.030) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.20) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, #241d16 0%, #18130e 62%, #0f0b07 100%);
+  --card-border: rgba(228,197,156,.18);
+  --card-shadow: 0 36px 84px -30px rgba(0,0,0,.92), 0 0 0 1px rgba(0,0,0,.55),
+                 inset 0 1px 0 rgba(255,238,210,.09), inset 0 -1px 0 rgba(0,0,0,.5);
+  --face-bg: linear-gradient(168deg, rgba(255,232,202,.045), rgba(0,0,0,.28));
+  --hairline: rgba(226,196,156,.10);
+  --unlit: rgba(255,236,210,.115);
+  --text: #f1e5d3;
+  --sub: rgba(241,229,211,.40);
+  --ctrl: rgba(255,238,210,.14);
+  --ctrl-on: rgba(255,244,228,.95);
+  --panel: rgba(28,23,18,.92);
+  --panel-line: rgba(230,200,160,.14);
+  --noise: .26;
+  --lit: #ffc06a;
+  --glow: 255, 170, 70;
+}
+
+/* 빛 색 */
+html[data-light="cool"]{ --lit:#e6f2ff; --alt:#bcd9ff; --glow:186,220,255; --dot:#dfeeff; }
+html[data-light="warm"]{ --lit:#ffc178; --alt:#ffd9a8; --glow:255,166,64; --dot:#ffbd6e; }
+html[data-material="porcelain"][data-light="cool"]{ --lit:#7fa9c9; --glow:126,174,214; }
+html[data-material="porcelain"][data-light="warm"]{ --lit:#e0952f; --glow:230,150,60; }
+
+/* ───────────────────────── 무대 ───────────────────────── */
+.stage{
+  --w: min(86vw, 72dvh, 420px);
+  position:relative;
+  overflow:hidden;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(20px, 4.2vh, 40px);
+  padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+  isolation:isolate;
+}
+.stage::before{ /* 배경 그레인 */
+  content:"";
+  position:fixed; inset:-10%;
+  pointer-events:none; z-index:-1;
+  opacity:var(--noise);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+html[data-material="porcelain"] .stage::before{mix-blend-mode:multiply; opacity:.07}
+
+/* 빛 번짐 */
+.halo{
+  position:absolute;
+  width:calc(var(--w) * 1.9);
+  height:calc(var(--w) * 1.9);
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(var(--glow),.10) 0%, rgba(var(--glow),.035) 38%, transparent 66%);
+  filter:blur(6px);
+  pointer-events:none;
+  z-index:-1;
+  opacity:.9;
+}
+html[data-material="porcelain"] .halo{opacity:.55}
+
+/* ───────────────────────── 시계판 ───────────────────────── */
+.clock{
+  position:relative;
+  width:var(--w);
+  padding:calc(var(--w) * .034);
+  border-radius:calc(var(--w) * .085);
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  box-shadow:var(--card-shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(118%);
+  backdrop-filter:blur(18px) saturate(118%);
+  transition:width .45s var(--ease), background .55s var(--ease), border-color .55s var(--ease), box-shadow .55s var(--ease);
+}
+html[data-material="fabric"] .clock{-webkit-backdrop-filter:none; backdrop-filter:none}
+.clock::before{ /* 상단 유리 하이라이트 */
+  content:"";
+  position:absolute; inset:0;
+  border-radius:inherit;
+  background:linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,0) 22%);
+  opacity:.9;
+  pointer-events:none;
+}
+html[data-material="porcelain"] .clock::before{background:linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0) 24%)}
+html[data-material="fabric"] .clock::before{background:linear-gradient(180deg, rgba(255,236,208,.055), transparent 30%)}
+
+.face{
+  position:relative;
+  border-radius:calc(var(--w) * .055);
+  padding:calc(var(--w) * .062) calc(var(--w) * .05);
+  background:var(--face-bg);
+  box-shadow:inset 0 0 0 1px var(--hairline), inset 0 1px 0 rgba(255,255,255,.06),
+             inset 0 -22px 40px -34px rgba(0,0,0,.7);
+}
+.face::after{ /* 판 위의 미세한 유리 알갱이 */
+  content:"";
+  position:absolute; inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:calc(var(--noise) * .55);
+  mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23m)' opacity='0.6'/%3E%3C/svg%3E");
+}
+html[data-material="porcelain"] .face::after{mix-blend-mode:multiply; opacity:.06}
+html[data-material="fabric"] .face::after{mix-blend-mode:soft-light; opacity:.22}
+html[data-material="porcelain"] .face{box-shadow:inset 0 0 0 1px var(--hairline), inset 0 3px 12px rgba(140,110,78,.10)}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(6, 1fr);
+  grid-template-rows:repeat(6, 1fr);
+  width:100%;
+  aspect-ratio:1 / 1;
+}
+.cell{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:calc(var(--w) * .086);
+  font-weight:500;
+  line-height:1;
+  letter-spacing:0;
+  color:var(--unlit);
+  transition:color .7s var(--ease), text-shadow .7s var(--ease), opacity .7s var(--ease);
+  will-change:color;
+}
+html[data-font="serif"] .cell{font-weight:400}
+.cell.lit{
+  color:var(--lit);
+  text-shadow:
+    0 0 calc(var(--w) * .022) rgba(var(--glow), .55),
+    0 0 calc(var(--w) * .07) rgba(var(--glow), .30),
+    0 0 calc(var(--w) * .16) rgba(var(--glow), .12);
+}
+html[data-material="porcelain"] .cell.lit{
+  text-shadow:0 0 calc(var(--w) * .02) rgba(var(--glow), .35), 0 0 calc(var(--w) * .06) rgba(var(--glow), .16);
+}
+
+/* ───────────────────────── 하단 표기 ───────────────────────── */
+.meta{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:clamp(16px, 2.6vh, 26px);
+  text-align:center;
+}
+.readout{display:flex;flex-direction:column;gap:7px;align-items:center}
+.readout-main{
+  font-size:clamp(13px, 3.5vw, 16.5px);
+  font-weight:500;
+  letter-spacing:.16em;
+  color:var(--text);
+  transition:color .55s var(--ease);
+}
+html[data-font="serif"] .readout-main{letter-spacing:.12em}
+.readout-date{
+  font-size:clamp(10px, 2.7vw, 11.5px);
+  letter-spacing:.2em;
+  color:var(--sub);
+  transition:color .55s var(--ease);
+}
+
+/* 빛 색 스위치 (사진의 두 원) */
+.switches{display:flex;align-items:center;gap:18px;padding:6px}
+.dot{
+  position:relative;
+  width:16px;height:16px;
+  padding:0;border:0;
+  border-radius:50%;
+  opacity:.5;
+  cursor:pointer;
+  transition:opacity .4s var(--ease), transform .4s var(--ease), box-shadow .4s var(--ease);
+  touch-action:manipulation;
+}
+.dot::after{ /* 넉넉한 터치 영역 */
+  content:"";position:absolute;inset:-14px;border-radius:50%;
+}
+.dot[data-light="cool"]{background:#e9f4ff}
+.dot[data-light="warm"]{background:#ffbd72}
+.dot:hover{opacity:.55}
+.dot[aria-pressed="true"]{
+  opacity:1;
+  transform:scale(1);
+  box-shadow:0 0 0 1px rgba(var(--glow),.45), 0 0 0 5px rgba(var(--glow),.10), 0 0 calc(var(--w) * .06) rgba(var(--glow),.45);
+}
+.dot:focus-visible{outline:2px solid rgba(var(--glow),.9);outline-offset:6px}
+
+/* ───────────────────────── 컨트롤 ───────────────────────── */
+.icon-btn{
+  position:fixed;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  width:38px;height:38px;
+  display:grid;place-items:center;
+  padding:0;
+  border:1px solid transparent;
+  border-radius:50%;
+  background:transparent;
+  color:var(--sub);
+  opacity:.55;
+  cursor:pointer;
+  transition:opacity .3s var(--ease), color .3s var(--ease), background .3s var(--ease);
+  z-index:6;
+  touch-action:manipulation;
+}
+.icon-btn:hover{opacity:1;color:var(--text);background:rgba(var(--glow),.07)}
+.icon-btn:focus-visible{outline:2px solid rgba(var(--glow),.8);outline-offset:2px;opacity:1}
+#gear{right:calc(14px + env(safe-area-inset-right))}
+#standbyBtn{left:calc(14px + env(safe-area-inset-left))}
+.icon-btn svg{width:18px;height:18px;display:block}
+
+/* ───────────────────────── 설정 패널 ───────────────────────── */
+.drawer-root{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+.drawer-root .scrim{pointer-events:none}
+.drawer-root .scrim.open{pointer-events:auto}
+.drawer-root .sheet{pointer-events:auto}
+.scrim{
+  position:fixed;inset:0;z-index:20;
+  background:rgba(0,0,0,.34);
+  opacity:0;pointer-events:none;
+  transition:opacity .35s var(--ease);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+.scrim.open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;z-index:21;
+  left:50%;bottom:0;
+  transform:translate(-50%, 104%);
+  width:min(100%, 460px);
+  max-height:86dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:14px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius:26px 26px 0 0;
+  background:var(--panel);
+  border:1px solid var(--panel-line);
+  border-bottom:0;
+  color:var(--text);
+  box-shadow:0 -20px 60px -20px rgba(0,0,0,.6);
+  -webkit-backdrop-filter:blur(26px) saturate(120%);
+  backdrop-filter:blur(26px) saturate(120%);
+  transition:transform .42s var(--ease);
+}
+.sheet.open{transform:translate(-50%, 0)}
+.sheet-grip{width:38px;height:4px;border-radius:2px;background:var(--ctrl);margin:2px auto 14px}
+.sheet h2{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.12em;color:var(--text)}
+.sheet .hint{margin:0 0 16px;font-size:11px;letter-spacing:.06em;color:var(--sub);line-height:1.6}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 0}
+.row-label{font-size:12px;letter-spacing:.06em;color:var(--sub)}
+.seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:rgba(127,127,127,.13);border:1px solid var(--panel-line)}
+.seg button{
+  appearance:none;border:0;background:transparent;
+  color:var(--sub);
+  font-family:inherit;font-size:11.5px;letter-spacing:.04em;
+  padding:7px 11px;border-radius:9px;cursor:pointer;
+  transition:background .25s var(--ease), color .25s var(--ease);
+  touch-action:manipulation;
+}
+.seg button[aria-pressed="true"]{background:rgba(var(--glow),.20);color:var(--text);box-shadow:inset 0 0 0 1px rgba(var(--glow),.28)}
+.seg button:focus-visible{outline:2px solid rgba(var(--glow),.8);outline-offset:1px}
+.preview-time{
+  font-variant-numeric:tabular-nums;
+  font-size:13px;letter-spacing:.08em;color:var(--text);
+  min-width:52px;text-align:right;
+}
+.preview-rows{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.slider-row{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:10px}
+.slider-row label{font-size:10.5px;letter-spacing:.1em;color:var(--sub)}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:22px;background:transparent;margin:0;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:rgba(127,127,127,.28)}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:16px;height:16px;margin-top:-6.5px;border:0;border-radius:50%;
+  background:var(--lit);box-shadow:0 0 10px rgba(var(--glow),.5);
+}
+input[type="range"]::-moz-range-track{height:3px;border-radius:2px;background:rgba(127,127,127,.28)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--lit)}
+.link-btn{
+  appearance:none;border:1px solid var(--panel-line);background:transparent;
+  color:var(--text);font-family:inherit;font-size:11.5px;letter-spacing:.06em;
+  padding:8px 13px;border-radius:10px;cursor:pointer;touch-action:manipulation;
+}
+.link-btn:hover{background:rgba(var(--glow),.10)}
+.link-btn.wide{width:100%;padding:12px;margin-top:18px;font-size:12px;letter-spacing:.1em}
+.toggle{
+  position:relative;width:42px;height:24px;border-radius:12px;
+  border:1px solid var(--panel-line);background:rgba(127,127,127,.22);
+  cursor:pointer;padding:0;transition:background .3s var(--ease);touch-action:manipulation;
+  flex:none;
+}
+.toggle::after{
+  content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:#fff;opacity:.75;transition:transform .3s var(--ease), opacity .3s var(--ease), background .3s var(--ease);
+}
+.toggle[aria-pressed="true"]{background:rgba(var(--glow),.45)}
+.toggle[aria-pressed="true"]::after{transform:translateX(18px);opacity:1;background:#fff}
+.toggle:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:10.5px;letter-spacing:.04em;color:var(--sub);margin:8px 0 0;line-height:1.6}
+.preview-flag{
+  display:none;align-items:center;gap:6px;margin-top:10px;
+  font-size:10.5px;letter-spacing:.1em;color:rgba(var(--glow),.95);
+}
+body.previewing .preview-flag{display:flex}
+
+
+/* ───────────────────────── 탁상시계 모드 ───────────────────────── */
+body.standby .icon-btn,
+body.standby .switches,
+body.standby .sheet,
+body.standby .scrim{opacity:0;pointer-events:none}
+body.standby .stage{--w:min(94vw, 88dvh, 760px)}
+body.standby .stage{gap:clamp(14px,3vh,28px)}
+body.standby .readout-main{font-size:clamp(14px,3.8vw,20px)}
+body.standby{cursor:none}
+body.standby .stage:active{cursor:default}
+.standby-hint{
+  position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  z-index:7;font-size:9.5px;letter-spacing:.14em;white-space:nowrap;color:var(--sub);
+  opacity:0;transition:opacity .5s var(--ease);pointer-events:none;
+}
+body.standby .standby-hint{opacity:.35}
+body.standby.awake .standby-hint{opacity:0}
+
+/* ───────────────────────── 가로 화면 ───────────────────────── */
+@media (orientation:landscape) and (max-height:600px){
+  .stage{flex-direction:row;gap:clamp(20px,5vw,54px);--w:min(52vw, 76dvh, 460px)}
+  .meta{align-items:flex-start;text-align:left}
+  .readout{align-items:flex-start}
+  .halo{width:calc(var(--w) * 1.6);height:calc(var(--w) * 1.6)}
+}
+@media (orientation:landscape) and (max-height:430px){
+  .stage{--w:min(46vw, 70dvh, 360px)}
+  body.standby .stage{--w:min(72vw, 84dvh, 620px)}
+}
+
+/* 움직임 최소화 */
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}
+.sr{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="halo" aria-hidden="true"></div>
+  <div class="clock" id="clock">
+    <div class="face">
+      <div class="grid" id="grid" role="img" aria-label="한글시계"></div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div class="readout">
+      <div class="readout-main" id="readoutMain">—</div>
+      <div class="readout-date" id="readoutDate">—</div>
+    </div>
+    <div class="switches" role="group" aria-label="빛 색">
+      <button class="dot" type="button" data-light="cool" title="주광색" aria-label="주광색" aria-pressed="true"></button>
+      <button class="dot" type="button" data-light="warm" title="전구색" aria-label="전구색" aria-pressed="false"></button>
+    </div>
+  </div>
+  <div class="sr" id="srTime" aria-live="polite"></div>
+</div>
+
+<div class="standby-hint" aria-hidden="true">화면을 누르면 돌아갑니다</div>
+
+<button class="icon-btn" id="standbyBtn" type="button" aria-label="탁상시계 모드" title="탁상시계 모드">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9"/><path d="M20 9V5.5A1.5 1.5 0 0 0 18.5 4H15"/>
+    <path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20H9"/><path d="M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15"/>
+  </svg>
+</button>
+
+<button class="icon-btn" id="gear" type="button" aria-label="설정" title="설정" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09A1.65 1.65 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+  </svg>
+</button>
+
+<div class="drawer-root">
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 id="sheetTitle">설정</h2>
+  <p class="hint">시각은 1분마다 바뀝니다. 아래 값은 화면 확인용 미리보기입니다.</p>
+
+  <div class="row">
+    <span class="row-label">시간 미리보기</span>
+    <span class="preview-time" id="previewTime">—</span>
+  </div>
+  <div class="preview-rows">
+    <div class="slider-row"><label for="hourRange">시</label><input id="hourRange" type="range" min="0" max="23" step="1" value="12"></div>
+    <div class="slider-row"><label for="minRange">분</label><input id="minRange" type="range" min="0" max="59" step="1" value="0"></div>
+  </div>
+  <div class="preview-flag" aria-hidden="true"><span>●</span><span>미리보기 표시 중</span></div>
+  <div class="row" style="margin-top:12px">
+    <span class="hint" style="margin:0">실제 시각으로 돌아가려면</span>
+    <button class="link-btn" id="nowBtn" type="button">지금 시각</button>
+  </div>
+
+  <div class="row" style="margin-top:22px">
+    <span class="row-label">재질</span>
+    <div class="seg" role="group" aria-label="재질">
+      <button type="button" data-material="glass" aria-pressed="true">서리 유리</button>
+      <button type="button" data-material="porcelain" aria-pressed="false">백자</button>
+      <button type="button" data-material="fabric" aria-pressed="false">직물</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <span class="row-label">빛 색</span>
+    <div class="seg" role="group" aria-label="빛 색">
+      <button type="button" data-light="cool" aria-pressed="true">주광색</button>
+      <button type="button" data-light="warm" aria-pressed="false">전구색</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <span class="row-label">글꼴</span>
+    <div class="seg" role="group" aria-label="글꼴">
+      <button type="button" data-font="gothic" aria-pressed="true">고딕</button>
+      <button type="button" data-font="serif" aria-pressed="false">명조</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <span class="row-label">화면 켜짐 유지</span>
+    <button class="toggle" id="wakeToggle" type="button" aria-pressed="false" aria-label="화면 켜짐 유지"></button>
+  </div>
+  <p class="note" id="wakeNote">탁상시계로 세워둘 때 화면이 꺼지지 않도록 합니다. (Screen Wake Lock)</p>
+
+  <button class="link-btn wide" id="standbyToggle" type="button">탁상시계 모드 시작</button>
+  <p class="note">탁상시계 모드에서는 화면을 한 번 누르면 돌아옵니다.</p>
+</section>
+</div>
+
+<noscript><p style="text-align:center;padding:24px">이 시계는 JavaScript가 필요합니다.</p></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ── 글자판 ───────────────────────────────────────────── */
+  var GRID = [
+    ['아','침','낮','저','녁','밤'],
+    ['열','한','두','세','네','다'],
+    ['여','섯','일','곱','덟','아'],
+    ['홉','시','정','이','삼','사'],
+    ['오','십','일','이','삼','사'],
+    ['오','육','칠','팔','구','분']
+  ];
+  function I(r,c){ return (r-1)*6 + (c-1); }   // 1행1열 = 0
+
+  var PERIOD = {
+    morning: [I(1,1), I(1,2)],      // 아침
+    day:     [I(1,3)],              // 낮
+    evening: [I(1,4), I(1,5)],      // 저녁
+    night:   [I(1,6)]               // 밤
+  };
+  var HOUR = {
+    1:[I(2,2)], 2:[I(2,3)], 3:[I(2,4)], 4:[I(2,5)],
+    5:[I(2,6),I(3,2)], 6:[I(3,1),I(3,2)], 7:[I(3,3),I(3,4)],
+    8:[I(3,1),I(3,5)], 9:[I(3,6),I(4,1)],
+    10:[I(2,1)], 11:[I(2,1),I(2,2)], 12:[I(2,1),I(2,3)]
+  };
+  var NOON = [I(4,3), I(5,1)];        // 정 + 오
+  var SI = I(4,2), SIP = I(5,2), BUN = I(6,6);
+  var TENS = {2:I(4,4), 3:I(4,5), 4:I(4,6), 5:I(5,1)};
+  var UNITS = [null, I(5,3), I(5,4), I(5,5), I(5,6), I(6,1), I(6,2), I(6,3), I(6,4), I(6,5)];
+  var HOUR_WORD = ['열두','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두'];
+  var UNIT_WORD = ['','일','이','삼','사','오','육','칠','팔','구'];
+  var WEEK = ['일','월','화','수','목','금','토'];
+
+  function periodKey(h){
+    if (h >= 6 && h < 12) return 'morning';
+    if (h >= 12 && h < 18) return 'day';
+    if (h >= 18 && h < 21) return 'evening';
+    return 'night';
+  }
+  function periodWord(h){
+    return {morning:'아침', day:'낮', evening:'저녁', night:'밤'}[periodKey(h)];
+  }
+  function hour12(h){ return h % 12 === 0 ? 12 : h % 12; }
+
+  function minuteWord(m){
+    if (m <= 0) return '';
+    var t = Math.floor(m/10), u = m % 10, out = '';
+    if (t === 1) out = '십';
+    else if (t > 1) out = UNIT_WORD[t] + '십';
+    if (u) out += UNIT_WORD[u];
+    return out;
+  }
+
+  /* 그 시각에 불이 들어올 셀 인덱스 집합 */
+  function litFor(h, m){
+    var s = new Set();
+    if (h === 12 && m === 0){                       // 정오
+      NOON.forEach(function(i){ s.add(i); });
+      return s;
+    }
+    PERIOD[periodKey(h)].forEach(function(i){ s.add(i); });
+    HOUR[hour12(h)].forEach(function(i){ s.add(i); });
+    s.add(SI);
+    if (m > 0){
+      var t = Math.floor(m/10), u = m % 10;
+      if (t > 0){
+        if (t > 1 && TENS[t] !== undefined) s.add(TENS[t]);
+        s.add(SIP);
+      }
+      if (u > 0) s.add(UNITS[u]);
+      s.add(BUN);
+    }
+    return s;
+  }
+
+  function labelFor(h, m){
+    if (h === 12 && m === 0) return '정오';
+    var out = periodWord(h) + ' ' + HOUR_WORD[hour12(h)] + ' 시';
+    if (m > 0) out += ' ' + minuteWord(m) + ' 분';
+    return out;
+  }
+  function dateLabel(d){
+    return (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + WEEK[d.getDay()] + '요일';
+  }
+
+  /* ── 상태 저장 ────────────────────────────────────────── */
+  var KEY = 'hwanClock.v1';
+  var MATERIALS = ['glass','porcelain','fabric'];
+  var LIGHTS = ['cool','warm'];
+  var FONTS = ['gothic','serif'];
+
+  var state = { material:'glass', light:'cool', font:'gothic', wake:false };
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && MATERIALS.indexOf(o.material) > -1) state.material = o.material;
+      if (o && LIGHTS.indexOf(o.light) > -1) state.light = o.light;
+      if (o && FONTS.indexOf(o.font) > -1) state.font = o.font;
+      if (o && typeof o.wake === 'boolean') state.wake = o.wake;
+    }catch(e){ /* 저장소를 못 쓰면 기본값으로 */ }
+  }
+  function saveState(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  var root = document.documentElement;
+  var themeColor = document.getElementById('themeColor');
+
+  function applyTheme(){
+    root.setAttribute('data-material', state.material);
+    root.setAttribute('data-light', state.light);
+    root.setAttribute('data-font', state.font);
+    themeColor.setAttribute('content', getComputedStyle(root).getPropertyValue('--th').trim() || '#14120f');
+    syncUI();
+  }
+  function setMaterial(v){ if (MATERIALS.indexOf(v) < 0) return; state.material = v; saveState(); applyTheme(); }
+  function setLight(v){ if (LIGHTS.indexOf(v) < 0) return; state.light = v; saveState(); applyTheme(); }
+  function setFont(v){ if (FONTS.indexOf(v) < 0) return; state.font = v; saveState(); applyTheme(); }
+
+  /* ── 글자판 그리기 ────────────────────────────────────── */
+  var gridEl = document.getElementById('grid');
+  var cells = [];
+  for (var r = 0; r < 6; r++){
+    for (var c = 0; c < 6; c++){
+      var el = document.createElement('span');
+      el.className = 'cell';
+      el.textContent = GRID[r][c];
+      el.setAttribute('data-r', String(r+1));
+      el.setAttribute('data-c', String(c+1));
+      el.setAttribute('data-i', String(r*6+c));
+      gridEl.appendChild(el);
+      cells.push(el);
+    }
+  }
+
+  var readoutMain = document.getElementById('readoutMain');
+  var readoutDate = document.getElementById('readoutDate');
+  var srTime = document.getElementById('srTime');
+  var clockEl = document.getElementById('clock');
+  var lastLit = -1;
+
+  /* ── 시간 표시 ────────────────────────────────────────── */
+  var preview = null;          // {h,m} | null
+
+  function currentDate(){
+    if (preview){
+      var d = new Date();
+      return d;               // 미리보기에서도 날짜는 오늘
+    }
+    return new Date();
+  }
+
+  function render(){
+    var now = new Date();
+    var h, m;
+    if (preview){ h = preview.h; m = preview.m; }
+    else { h = now.getHours(); m = now.getMinutes(); }
+
+    var lit = litFor(h, m);
+    for (var i = 0; i < cells.length; i++){
+      cells[i].classList.toggle('lit', lit.has(i));
+    }
+    var lbl = labelFor(h, m);
+    readoutMain.textContent = lbl;
+    readoutDate.textContent = dateLabel(currentDate());
+    srTime.textContent = lbl + ', ' + dateLabel(currentDate());
+    gridEl.setAttribute('aria-label', '한글시계 ' + lbl);
+    document.title = '한글시계 — ' + lbl;
+
+    var code = h * 60 + m;
+    if (code !== lastLit){
+      lastLit = code;
+    }
+    previewTimeEl.textContent = pad(h) + ':' + pad(m);
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  /* ── 1분마다 갱신 (정시 경계에 맞춤) ──────────────────── */
+  var tickTimer = null;
+  function scheduleTick(){
+    if (tickTimer) clearTimeout(tickTimer);
+    var now = new Date();
+    var wait = 60000 - (now.getSeconds()*1000 + now.getMilliseconds()) + 30;
+    tickTimer = setTimeout(function(){
+      render();
+      scheduleTick();
+    }, wait);
+  }
+  setInterval(function(){ if (!preview) render(); }, 1000);   // 초 경계 보정(가벼움)
+
+  /* ── 설정 패널 ────────────────────────────────────────── */
+  var sheet = document.getElementById('sheet');
+  var scrim = document.getElementById('scrim');
+  var gear = document.getElementById('gear');
+  var previewTimeEl = document.getElementById('previewTime');
+  var hourRange = document.getElementById('hourRange');
+  var minRange = document.getElementById('minRange');
+  var wakeToggle = document.getElementById('wakeToggle');
+  var wakeNote = document.getElementById('wakeNote');
+  var standbyToggle = document.getElementById('standbyToggle');
+
+  function openSheet(){
+    sheet.classList.add('open'); scrim.classList.add('open');
+    sheet.setAttribute('aria-hidden','false'); gear.setAttribute('aria-expanded','true');
+    document.body.classList.add('sheet-open');
+  }
+  function closeSheet(){
+    sheet.classList.remove('open'); scrim.classList.remove('open');
+    sheet.setAttribute('aria-hidden','true'); gear.setAttribute('aria-expanded','false');
+    document.body.classList.remove('sheet-open');
+    if (gear.focus) gear.focus({preventScroll:true});
+  }
+  gear.addEventListener('click', function(){
+    if (sheet.classList.contains('open')) closeSheet(); else openSheet();
+  });
+  scrim.addEventListener('click', closeSheet);
+
+  function syncUI(){
+    document.querySelectorAll('.seg button[data-material]').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-material') === state.material));
+    });
+    document.querySelectorAll('.seg button[data-light], .dot[data-light]').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-light') === state.light));
+    });
+    document.querySelectorAll('.seg button[data-font]').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-font') === state.font));
+    });
+    wakeToggle.setAttribute('aria-pressed', String(!!state.wake));
+  }
+
+  // 재질 · 빛 · 글꼴 버튼 (설정 패널 + 하단 원형 스위치)
+  document.querySelectorAll('.seg button[data-material]').forEach(function(b){
+    b.addEventListener('click', function(){ setMaterial(b.getAttribute('data-material')); });
+  });
+  document.querySelectorAll('[data-light]').forEach(function(b){
+    if (b.classList.contains('dot') || b.closest('.seg')){
+      b.addEventListener('click', function(){ setLight(b.getAttribute('data-light')); });
+    }
+  });
+  document.querySelectorAll('.seg button[data-font]').forEach(function(b){
+    b.addEventListener('click', function(){ setFont(b.getAttribute('data-font')); });
+  });
+
+  // 미리보기 슬라이더
+  function setPreview(h, m){
+    preview = { h: ((h % 24) + 24) % 24, m: ((m % 60) + 60) % 60 };
+    document.body.classList.add('previewing');
+    hourRange.value = String(preview.h);
+    minRange.value = String(preview.m);
+    render();
+  }
+  function clearPreview(){
+    preview = null;
+    document.body.classList.remove('previewing');
+    var n = new Date();
+    hourRange.value = String(n.getHours());
+    minRange.value = String(n.getMinutes());
+    render();
+  }
+  function onSlider(){
+    setPreview(Number(hourRange.value), Number(minRange.value));
+  }
+  hourRange.addEventListener('input', onSlider);
+  minRange.addEventListener('input', onSlider);
+  document.getElementById('nowBtn').addEventListener('click', clearPreview);
+
+  // 화면 켜짐 유지
+  var wakeSentinel = null;
+  function wakeSupported(){ return 'wakeLock' in navigator; }
+  async function requestWake(){
+    if (!wakeSupported()) return false;
+    try{
+      wakeSentinel = await navigator.wakeLock.request('screen');
+      wakeSentinel.addEventListener('release', function(){ /* 다시 요청하지 않음 */ });
+      return true;
+    }catch(e){ return false; }
+  }
+  async function applyWake(){
+    if (state.wake){
+      var ok = await requestWake();
+      if (!ok){
+        state.wake = false; saveState(); syncUI();
+        wakeNote.textContent = '이 브라우저에서는 화면 켜짐 유지를 쓸 수 없습니다.';
+      }
+    } else if (wakeSentinel){
+      try{ await wakeSentinel.release(); }catch(e){}
+      wakeSentinel = null;
+    }
+  }
+  wakeToggle.addEventListener('click', function(){
+    state.wake = !state.wake; saveState(); syncUI(); applyWake();
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && state.wake) requestWake();
+  });
+
+  // 탁상시계 모드
+  var standby = false;
+  var fullscreenOn = false;
+
+  function enterStandby(){
+    standby = true;
+    document.body.classList.add('standby');
+    closeSheet();
+    standbyToggle.textContent = '탁상시계 모드 종료';
+    if (document.documentElement.requestFullscreen){
+      document.documentElement.requestFullscreen({navigationUI:'hide'})
+        .then(function(){ fullscreenOn = true; })
+        .catch(function(){ fullscreenOn = false; });
+    }
+    if (state.wake) applyWake();
+  }
+  function exitStandby(){
+    standby = false;
+    document.body.classList.remove('standby');
+    standbyToggle.textContent = '탁상시계 모드 시작';
+    if (fullscreenOn && document.exitFullscreen){
+      document.exitFullscreen().catch(function(){});
+    }
+    fullscreenOn = false;
+  }
+  document.getElementById('standbyBtn').addEventListener('click', function(e){
+    e.stopPropagation();
+    if (standby) exitStandby(); else enterStandby();
+  });
+  standbyToggle.addEventListener('click', function(e){
+    e.stopPropagation();
+    if (standby) exitStandby(); else enterStandby();
+  });
+  document.addEventListener('click', function(e){
+    if (!standby) return;
+    if (e.target.closest('#gear') || e.target.closest('#sheet')) return;
+    exitStandby();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      if (sheet.classList.contains('open')) closeSheet();
+      else if (standby) exitStandby();
+    }
+  });
+
+  /* ── 시작 ────────────────────────────────────────────── */
+  loadState();
+  applyTheme();
+  var now = new Date();
+  hourRange.value = String(now.getHours());
+  minRange.value = String(now.getMinutes());
+  render();
+  scheduleTick();
+  if (state.wake) applyWake();
+
+  /* ── 검증용 인터페이스 (읽기·미리보기 전용) ───────────── */
+  window.__hw = {
+    GRID: GRID,
+    litFor: function(h,m){ return Array.from(litFor(h,m)).sort(function(a,b){return a-b;}); },
+    labelFor: labelFor,
+    dateLabel: function(){ return readoutDate.textContent; },
+    setPreview: setPreview,
+    clearPreview: clearPreview,
+    state: function(){ return Object.assign({}, state); },
+    isPreview: function(){ return !!preview; },
+    litCellsDOM: function(){
+      var out = [];
+      for (var i=0;i<cells.length;i++) if (cells[i].classList.contains('lit')) out.push(i);
+      return out;
+    },
+    cellText: function(i){ return cells[i].textContent; }
+  };
+})();
+</script>
+<!-- PWA:SW -->
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+</script>
+<!-- /PWA:SW -->
+</body>
+</html>
